@@ -398,11 +398,11 @@ public static class SunlitProfileRenderer {
                     }
                 }
                 Color[] levels = {
-                    Color.FromArgb(241, 229, 210),
-                    Color.FromArgb(255, 204, 153),
-                    Color.FromArgb(255, 157, 99),
-                    Color.FromArgb(242, 105, 66),
-                    Color.FromArgb(196, 58, 35)
+                    Color.FromArgb(222, 205, 178),
+                    Color.FromArgb(246, 176, 112),
+                    Color.FromArgb(236, 122, 62),
+                    Color.FromArgb(214, 72, 36),
+                    Color.FromArgb(150, 36, 20)
                 };
                 for (int w = 0; w < 53; w++) {
                     for (int d = 0; d < 7; d++) {
