@@ -355,8 +355,8 @@ public static class SunlitProfileRenderer {
 
     public static void BuildDomains(string outputPath, string backgroundPath) {
         using (Image art = Image.FromFile(backgroundPath)) {
-            Render(outputPath, Width, 224, delegate(Graphics g, float t) {
-                Background(g, art, Width, 224, 0.012f * (float)Math.Sin(t * Math.PI * 2.0), 0.72f);
+            Render(outputPath, Width, 244, delegate(Graphics g, float t) {
+                Background(g, art, Width, 244, 0.012f * (float)Math.Sin(t * Math.PI * 2.0), 0.72f);
                 SectionTitle(g, "Core domains", 2, t);
                 string[] names = { "Computer vision", "AI agents", "Systems security" };
                 string[] descriptions = {
@@ -367,10 +367,10 @@ public static class SunlitProfileRenderer {
                 int[] xs = { 32, 300, 568 };
                 for (int i = 0; i < 3; i++) {
                     int x = xs[i];
-                    Panel(g, new Rectangle(x, 78, 240, 125), 226);
+                    Panel(g, new Rectangle(x, 78, 240, 145), 226);
                     Text(g, names[i], "Georgia", 19f, FontStyle.Bold, Ink, x + 14, 91, 214, 30, StringAlignment.Near);
                     using (SolidBrush accent = new SolidBrush(i == 1 ? Coral : Sun)) g.FillRectangle(accent, x + 14, 127, 32, 4);
-                    Text(g, descriptions[i], "Segoe UI", 13.7f, FontStyle.Regular, Ink, x + 14, 143, 212, 53, StringAlignment.Near);
+                    Text(g, descriptions[i], "Segoe UI", 13.7f, FontStyle.Regular, Ink, x + 14, 143, 212, 75, StringAlignment.Near);
                 }
             });
         }
@@ -446,8 +446,8 @@ public static class SunlitProfileRenderer {
 
     public static void BuildToolkit(string outputPath, string backgroundPath) {
         using (Image art = Image.FromFile(backgroundPath)) {
-            Render(outputPath, Width, 246, delegate(Graphics g, float t) {
-                Background(g, art, Width, 246, 0.012f * (float)Math.Sin(t * Math.PI * 2.0), 0.73f);
+            Render(outputPath, Width, 266, delegate(Graphics g, float t) {
+                Background(g, art, Width, 266, 0.012f * (float)Math.Sin(t * Math.PI * 2.0), 0.73f);
                 SectionTitle(g, "Technical toolkit", 4, t);
                 string[] headings = { "Languages", "ML & vision", "Security", "Web & platforms" };
                 string[] lists = {
@@ -459,11 +459,11 @@ public static class SunlitProfileRenderer {
                 int[] xs = { 32, 232, 432, 632 };
                 for (int i = 0; i < 4; i++) {
                     int x = xs[i];
-                    Panel(g, new Rectangle(x, 78, 176, 152), 231);
+                    Panel(g, new Rectangle(x, 78, 176, 172), 231);
                     float headingSize = i == 3 ? 15.2f : 17.3f;
                     Text(g, headings[i], "Georgia", headingSize, FontStyle.Bold, Ink, x + 12, 90, 152, 27, StringAlignment.Near);
                     using (SolidBrush accent = new SolidBrush(i == 2 ? Coral : Sun)) g.FillRectangle(accent, x + 12, 120, 29, 4);
-                    Text(g, lists[i], "Segoe UI", 13.7f, FontStyle.Regular, Ink, x + 12, 134, 152, 89, StringAlignment.Near);
+                    Text(g, lists[i], "Segoe UI", 13.7f, FontStyle.Regular, Ink, x + 12, 134, 152, 112, StringAlignment.Near);
                 }
             });
         }
