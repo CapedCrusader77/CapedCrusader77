@@ -276,12 +276,35 @@ public static class SunlitProfileRenderer {
         using (SolidBrush band = new SolidBrush(Sun)) g.FillRectangle(band, area.X, area.Bottom - 22, area.Width, 22);
         float turn = t * (float)(Math.PI * 2.0);
         // Each gear advances exactly one tooth per loop, so the animation repeats without a jump.
-        Gear(g, area.X + 82, area.Y + 58, 47f, 14, turn / 14f, Ink);
-        Gear(g, area.X + 154, area.Y + 68, 31f, 9, -turn / 9f + 0.17f, Coral);
-        Gear(g, area.X + 196, area.Y + 35, 22f, 7, turn / 7f, Muted);
+        Gear(g, area.X + 62, area.Y + 54, 38f, 14, turn / 14f, Ink);
+        Gear(g, area.X + 114, area.Y + 62, 25f, 9, -turn / 9f + 0.17f, Coral);
+        Gear(g, area.X + 148, area.Y + 32, 18f, 7, turn / 7f, Muted);
         using (Pen tolerance = new Pen(Coral, 1.2f)) {
             tolerance.DashStyle = DashStyle.Dash;
-            g.DrawEllipse(tolerance, area.X + 82 - 53, area.Y + 58 - 53, 106, 106);
+            g.DrawEllipse(tolerance, area.X + 62 - 43, area.Y + 54 - 43, 86, 86);
+        }
+        g.Restore(state);
+    }
+
+    static void PlanArt(Graphics g, Rectangle area, float t) {
+        System.Drawing.Drawing2D.GraphicsState state = g.Save();
+        g.SetClip(area);
+        using (SolidBrush back = new SolidBrush(Color.FromArgb(246, 233, 208))) g.FillRectangle(back, area);
+        using (SolidBrush band = new SolidBrush(Sun)) g.FillRectangle(band, area.X, area.Bottom - 22, area.Width, 22);
+        int[] widths = { 74, 96, 62, 88, 70 };
+        bool[] blocked = { false, false, false, true, true };
+        int active = (int)(t * 10f) % 10;
+        for (int i = 0; i < 5; i++) {
+            int y = area.Y + 12 + i * 15;
+            bool lit = (active / 2) == i;
+            using (SolidBrush bar = new SolidBrush(lit ? Coral : Ink)) g.FillRectangle(bar, area.X + 14, y, widths[i], 8);
+            using (SolidBrush mark = new SolidBrush(blocked[i] ? Coral : Sun)) g.FillEllipse(mark, area.X + 134, y - 1, 10, 10);
+            if (blocked[i]) {
+                using (Pen cross = new Pen(Paper, 1.6f)) {
+                    g.DrawLine(cross, area.X + 137, y + 2, area.X + 141, y + 6);
+                    g.DrawLine(cross, area.X + 141, y + 2, area.X + 137, y + 6);
+                }
+            }
         }
         g.Restore(state);
     }
@@ -290,37 +313,40 @@ public static class SunlitProfileRenderer {
         using (Image section = Image.FromFile(backgroundPath))
         using (Image guard = Image.FromFile(guardPath))
         using (Image siege = Image.FromFile(siegePath)) {
-            Render(outputPath, Width, 430, delegate(Graphics g, float t) {
+            Render(outputPath, Width, 420, delegate(Graphics g, float t) {
                 float pan = 0.008f * (float)Math.Sin(t * Math.PI * 2.0);
-                Background(g, section, Width, 430, pan, 0.5f);
+                Background(g, section, Width, 420, pan, 0.5f);
                 SectionTitle(g, "Selected builds", 1, t);
-                string[] names = { "MotionProof", "SkillGuard-OSS", "SIEGE" };
+                string[] names = { "MotionProof", "SkillGuard-OSS", "Offscript", "SIEGE" };
                 string[] descriptions = {
-                    "Simulates CAD assemblies built off-tolerance to show which fail, and why.",
-                    "Scans MCP servers and agent skills, then checks their claims in a sandbox.",
-                    "Runs scripted attack scenarios and streams firewall/IDS responses to a live dashboard."
+                    "Simulates CAD assemblies built off-tolerance to show which fail.",
+                    "Scans MCP servers and agent skills, then checks claims in a sandbox.",
+                    "Replays agent plans against seven defenses to see what stops key leaks.",
+                    "Streams simulated attacks and firewall/IDS responses to a live dashboard."
                 };
                 string[] stacks = {
-                    "Python  /  MuJoCo  /  FastAPI  /  React",
-                    "Python  /  AST  /  bubblewrap",
-                    "FastAPI  /  React  /  WebSockets  /  D3"
+                    "Python / MuJoCo\nFastAPI / React",
+                    "Python / AST\nbubblewrap",
+                    "Python / uv\nlocal models",
+                    "FastAPI / React\nWebSockets / D3"
                 };
-                Image[] art = { null, guard, siege };
-                int[] xs = { 32, 300, 568 };
-                for (int i = 0; i < 3; i++) {
+                Image[] art = { null, guard, null, siege };
+                int[] xs = { 32, 232, 432, 632 };
+                for (int i = 0; i < 4; i++) {
                     int x = xs[i];
-                    Panel(g, new Rectangle(x, 77, 240, 330), 244);
+                    Panel(g, new Rectangle(x, 77, 176, 320), 244);
                     float drift = 0.018f * (float)Math.Sin((t + i * 0.07f) * Math.PI * 2.0);
-                    Rectangle artArea = new Rectangle(x + 1, 78, 238, 112);
-                    if (art[i] == null) GearArt(g, artArea, t);
+                    Rectangle artArea = new Rectangle(x + 1, 78, 174, 112);
+                    if (i == 0) GearArt(g, artArea, t);
+                    else if (i == 2) PlanArt(g, artArea, t);
                     else DrawCrop(g, art[i], artArea, 0.52f + drift, 0.63f);
-                    using (SolidBrush tag = new SolidBrush(i == 1 ? Coral : Sun)) g.FillRectangle(tag, x + 14, 202, 29, 4);
-                    Text(g, names[i], "Georgia", 19f, FontStyle.Bold, Ink, x + 14, 211, 214, 28, StringAlignment.Near);
-                    Text(g, descriptions[i], "Segoe UI", 14f, FontStyle.Regular, Ink, x + 14, 249, 212, 63, StringAlignment.Near);
-                    Rule(g, x + 14, 320, x + 226, RuleColor, 1f);
-                    Text(g, stacks[i], "Consolas", 11f, FontStyle.Regular, Muted, x + 14, 331, 212, 48, StringAlignment.Near);
-                    if (i < 2) {
-                        using (SolidBrush bead = new SolidBrush(Coral)) g.FillEllipse(bead, x + 252, 84, 4, 4);
+                    using (SolidBrush tag = new SolidBrush(i == 1 || i == 2 ? Coral : Sun)) g.FillRectangle(tag, x + 12, 202, 29, 4);
+                    Text(g, names[i], "Georgia", 18f, FontStyle.Bold, Ink, x + 12, 211, 156, 28, StringAlignment.Near);
+                    Text(g, descriptions[i], "Segoe UI", 13f, FontStyle.Regular, Ink, x + 12, 243, 154, 84, StringAlignment.Near);
+                    Rule(g, x + 12, 334, x + 164, RuleColor, 1f);
+                    Text(g, stacks[i], "Consolas", 10.5f, FontStyle.Regular, Muted, x + 12, 344, 154, 40, StringAlignment.Near);
+                    if (i < 3) {
+                        using (SolidBrush bead = new SolidBrush(Coral)) g.FillEllipse(bead, x + 188, 84, 4, 4);
                     }
                 }
             });
@@ -374,14 +400,14 @@ public static class SunlitProfileRenderer {
     public static void BuildContributions(string outputPath, string backgroundPath, string matrixPath) {
         int activeWeeks;
         int[,] grid = ReadContributionMatrix(matrixPath, out activeWeeks);
-        if (activeWeeks != 30) throw new InvalidDataException("Expected 30 active weeks in the current 2026 snapshot, found " + activeWeeks);
+        if (activeWeeks != 33) throw new InvalidDataException("Expected 33 active weeks in the current 2026 snapshot, found " + activeWeeks);
         using (Image art = Image.FromFile(backgroundPath)) {
             Render(outputPath, Width, 224, delegate(Graphics g, float t) {
                 Background(g, art, Width, 224, 0.012f * (float)Math.Sin(t * Math.PI * 2.0), 0.55f);
                 SectionTitle(g, "Contributions", 3, t);
-                Text(g, "480", "Georgia", 53f, FontStyle.Bold, Ink, 35, 77, 154, 60, StringAlignment.Near);
+                Text(g, "575", "Georgia", 53f, FontStyle.Bold, Ink, 35, 77, 154, 60, StringAlignment.Near);
                 Text(g, "2026 CONTRIBUTIONS", "Consolas", 10f, FontStyle.Bold, Muted, 39, 137, 152, 17, StringAlignment.Near);
-                Text(g, "30", "Georgia", 53f, FontStyle.Bold, Ink, 215, 77, 100, 60, StringAlignment.Near);
+                Text(g, "33", "Georgia", 53f, FontStyle.Bold, Ink, 215, 77, 100, 60, StringAlignment.Near);
                 Text(g, "ACTIVE WEEKS", "Consolas", 10f, FontStyle.Bold, Muted, 219, 137, 130, 17, StringAlignment.Near);
                 Panel(g, new Rectangle(320, 75, 488, 115), 226);
 
@@ -413,7 +439,7 @@ public static class SunlitProfileRenderer {
                 }
                 int focusWeek = (int)(t * 53f) % 53;
                 using (SolidBrush marker = new SolidBrush(Coral)) g.FillRectangle(marker, gridX + focusWeek * step, gridY - 8, cell, 4);
-                Text(g, "GITHUB PROFILE  /  THROUGH 08 DEC 2026", "Consolas", 9.2f, FontStyle.Bold, Muted, 368, 174, 420, 14, StringAlignment.Near);
+                Text(g, "GITHUB PROFILE  /  THROUGH 22 DEC 2026", "Consolas", 9.2f, FontStyle.Bold, Muted, 368, 174, 420, 14, StringAlignment.Near);
             });
         }
     }
