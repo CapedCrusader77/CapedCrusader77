@@ -309,28 +309,28 @@ public static class SunlitProfileRenderer {
         g.Restore(state);
     }
 
-    public static void BuildProjects(string outputPath, string backgroundPath, string guardPath, string siegePath) {
+    public static void BuildProjects(string outputPath, string backgroundPath, string guardPath, string bastionPath) {
         using (Image section = Image.FromFile(backgroundPath))
         using (Image guard = Image.FromFile(guardPath))
-        using (Image siege = Image.FromFile(siegePath)) {
+        using (Image bastion = Image.FromFile(bastionPath)) {
             Render(outputPath, Width, 420, delegate(Graphics g, float t) {
                 float pan = 0.008f * (float)Math.Sin(t * Math.PI * 2.0);
                 Background(g, section, Width, 420, pan, 0.5f);
                 SectionTitle(g, "Selected builds", 1, t);
-                string[] names = { "MotionProof", "SkillGuard-OSS", "Offscript", "SIEGE" };
+                string[] names = { "MotionProof", "SkillGuard-OSS", "Offscript", "Bastion" };
                 string[] descriptions = {
                     "Simulates CAD assemblies built off-tolerance to show which fail.",
                     "Scans MCP servers and agent skills, then checks claims in a sandbox.",
                     "Replays agent plans against seven defenses to see what stops key leaks.",
-                    "Streams simulated attacks and firewall/IDS responses to a live dashboard."
+                    "Scans Terraform and Kubernetes configs and drafts fixes before deployment."
                 };
                 string[] stacks = {
                     "Python / MuJoCo\nFastAPI / React",
                     "Python / AST\nbubblewrap",
                     "Python / uv\nlocal models",
-                    "FastAPI / React\nWebSockets / D3"
+                    "Python / Checkov\nFastAPI / React"
                 };
-                Image[] art = { null, guard, null, siege };
+                Image[] art = { null, guard, null, bastion };
                 int[] xs = { 32, 232, 432, 632 };
                 for (int i = 0; i < 4; i++) {
                     int x = xs[i];
@@ -405,7 +405,7 @@ public static class SunlitProfileRenderer {
             Render(outputPath, Width, 224, delegate(Graphics g, float t) {
                 Background(g, art, Width, 224, 0.012f * (float)Math.Sin(t * Math.PI * 2.0), 0.55f);
                 SectionTitle(g, "Contributions", 3, t);
-                Text(g, "599", "Georgia", 53f, FontStyle.Bold, Ink, 35, 77, 154, 60, StringAlignment.Near);
+                Text(g, "607", "Georgia", 53f, FontStyle.Bold, Ink, 35, 77, 154, 60, StringAlignment.Near);
                 Text(g, "2026 CONTRIBUTIONS", "Consolas", 10f, FontStyle.Bold, Muted, 39, 137, 152, 17, StringAlignment.Near);
                 Text(g, "33", "Georgia", 53f, FontStyle.Bold, Ink, 215, 77, 100, 60, StringAlignment.Near);
                 Text(g, "ACTIVE WEEKS", "Consolas", 10f, FontStyle.Bold, Muted, 219, 137, 130, 17, StringAlignment.Near);
@@ -439,7 +439,7 @@ public static class SunlitProfileRenderer {
                 }
                 int focusWeek = (int)(t * 53f) % 53;
                 using (SolidBrush marker = new SolidBrush(Coral)) g.FillRectangle(marker, gridX + focusWeek * step, gridY - 8, cell, 4);
-                Text(g, "GITHUB PROFILE  /  THROUGH 23 DEC 2026", "Consolas", 9.2f, FontStyle.Bold, Muted, 368, 174, 420, 14, StringAlignment.Near);
+                Text(g, "GITHUB PROFILE  /  THROUGH 25 DEC 2026", "Consolas", 9.2f, FontStyle.Bold, Muted, 368, 174, 420, 14, StringAlignment.Near);
             });
         }
     }
