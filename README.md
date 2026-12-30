@@ -1,22 +1,8 @@
 <p align="center">
-  <img src="assets/sunlit/hero.gif?v=1" width="840" alt="" /><br />
-  <img src="assets/sunlit/projects.gif?v=4" width="840" alt="" /><br />
-  <img src="assets/sunlit/domains.gif?v=2" width="840" alt="" /><br />
-  <img src="assets/sunlit/contributions.gif?v=14" width="840" alt="" /><br />
-  <img src="assets/sunlit/toolkit.gif?v=2" width="840" alt="" /><br />
-  <img src="assets/sunlit/contact-heading.gif?v=1" width="840" alt="" />
+  <img src="assets/profile/hero.webp?v=8fbaf6ba" width="840" alt="Gokul A. I build systems whose decisions can be followed, and whose failure modes stay visible." /><br />
+  <a href="https://github.com/CapedCrusader77/MotionProof"><img src="assets/profile/motionproof.webp?v=f0669a1e" width="840" alt="MotionProof: 261 of 1,000 virtual assemblies missed a requirement." /></a><br />
+  <a href="https://github.com/CapedCrusader77/Offscript"><img src="assets/profile/offscript.webp?v=efa1b82a" width="280" alt="Offscript: 9,090 trials, seven defenses, one key to protect." /></a><a href="https://github.com/CapedCrusader77/skillguard-oss"><img src="assets/profile/skillguard.webp?v=415c5295" width="280" alt="SkillGuard-OSS: checks what an agent skill claims against what it does." /></a><a href="https://github.com/CapedCrusader77/Bastion"><img src="assets/profile/bastion.webp?v=3eb99a51" width="280" alt="Bastion: stops unsafe Terraform and Kubernetes before it ships." /></a><br />
+  <img src="assets/profile/contributions.webp?v=4e960dc1" width="840" alt="673 GitHub contributions in 2026, through 30 December" /><br />
+  <img src="assets/profile/toolkit.webp?v=bb2ecbfa" width="840" alt="Toolkit. Languages: Python, TypeScript, JavaScript, PowerShell, Bash. ML and vision: PyTorch, TensorFlow, scikit-learn, OpenCV, NumPy, pandas. Security: AST analysis, capability auditing, sandboxed runtimes. Web: React, Next.js, Node.js, REST, WebSockets, Git, CI." /><br />
+  <a href="https://github.com/CapedCrusader77"><img src="assets/profile/github.webp?v=c91c468e" width="280" alt="GitHub" /></a><a href="https://www.linkedin.com/in/gokul-a-2726a4391/"><img src="assets/profile/linkedin.webp?v=48d09dae" width="280" alt="LinkedIn" /></a><a href="mailto:25f2008464@ds.study.iitm.ac.in"><img src="assets/profile/email.webp?v=b91cd880" width="280" alt="Email" /></a>
 </p>
-
-<table align="center" width="840">
-  <tr>
-    <td align="center" width="33%">
-      <a href="https://github.com/CapedCrusader77"><img src="assets/sunlit/contact-github.gif?v=1" width="260" alt="" /></a>
-    </td>
-    <td align="center" width="34%">
-      <a href="https://www.linkedin.com/in/gokul-a-2726a4391/"><img src="assets/sunlit/contact-linkedin.gif?v=1" width="260" alt="" /></a>
-    </td>
-    <td align="center" width="33%">
-      <a href="mailto:25f2008464@ds.study.iitm.ac.in"><img src="assets/sunlit/contact-email.gif?v=1" width="260" alt="" /></a>
-    </td>
-  </tr>
-</table>
