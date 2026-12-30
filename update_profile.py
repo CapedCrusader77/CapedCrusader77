@@ -78,10 +78,12 @@ h1,h2,h3,h4,.big{font-family:Georgia,serif}
 @keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
 .hero p{font-size:23px;line-height:1.35;max-width:390px}
 
-.flag{padding:34px 36px;display:grid;grid-template-columns:1fr 416px;gap:32px;align-items:center}
-.flag h2{font-size:24px;color:#ffd33d}
-.count{font:700 112px/1 Cambria,serif;color:#f25436;letter-spacing:-.03em;margin:8px 0 4px -4px;font-variant-numeric:tabular-nums}
-.big{font-size:21px;line-height:1.3;font-weight:700;margin-bottom:12px}
+.flag{padding:0 30px;display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:center}
+.flag h2{font-size:22px;color:#ffd33d}
+.result{display:flex;align-items:center;gap:14px;margin:8px 0 10px}
+.count{flex:none;width:122px;font:700 72px/1 Cambria,serif;color:#f25436;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big{font-size:18px;line-height:1.25;font-weight:700}
+.flag .small{margin-top:6px}
 .go{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:9px}
 
 .tile{background:#fff7e8;color:#1c1a17}
@@ -117,18 +119,18 @@ def run_frames(missed, page):
     chosen = set(random.Random(7).sample(range(1000), missed))
     frames = []
     for n in range(RUN):
-        done = 40 if n < 22 else min(40, (n - 22) * 40 / 33)
+        done = 50 if n < 22 else min(50, (n - 22) * 50 / 33)
         count, out = 0, []
         for i in range(1000):
-            col, row = i % 40, i // 40
+            col, row = i % 50, i // 50
             if col >= done:
                 color = "#2e2a24"
             elif i in chosen:
                 count += 1
-                color = "#ffd33d" if done < 40 and col >= done - 2 else "#f25436"
+                color = "#ffd33d" if done < 50 and col >= done - 2 else "#f25436"
             else:
                 color = "#6b6052"
-            out.append(f'<circle cx="{col * 10.4 + 5:.1f}" cy="{row * 10.4 + 5:.1f}" r="3.7" fill="{color}"/>')
+            out.append(f'<circle cx="{col * 8 + 4}" cy="{row * 8 + 4}" r="2.9" fill="{color}"/>')
         frames.append(page(count, "".join(out)))
     return frames
 
@@ -185,16 +187,16 @@ def tiles(missed, trials, total, levels, through):
     miss_line = f"{missed} of 1,000 virtual assemblies missed a requirement."
     
     def flagship(count, field):
-        return (f'<div class="flag dark"><div><h2>MotionProof{ARROW}</h2><p class="count">{count}</p>'
-                '<p class="big">of 1,000 virtual assemblies missed a requirement.</p>'
+        return (f'<div class="flag dark"><div><h2>MotionProof{ARROW}</h2><div class="result"><p class="count">{count}</p>'
+                '<p class="big">of 1,000 virtual assemblies missed a requirement.</p></div>'
                 '<p>Simulates copies drawn from a tolerance spec, then names the tolerance to blame.</p>'
-                f'<p class="small">Python, MuJoCo, FastAPI, React</p></div><svg width="416" height="260">{field}</svg></div>')
+                f'<p class="small">Python, MuJoCo, FastAPI, React</p></div><svg width="400" height="160">{field}</svg></div>')
 
     # name: (width, height, frames, link, alt text, markup or one markup per frame)
     return {
         "hero": (840, 400, FRAMES, None, "Gokul A. I build systems whose decisions can be followed, and whose failure modes stay visible.",
                  '<div class="hero"><h1>Gokul A</h1><p>I build systems whose decisions can be followed, and whose failure modes stay visible.</p></div>'),
-        "motionproof": (840, 366, RUN, repo + "MotionProof", f"MotionProof: {miss_line}", run_frames(missed, flagship)),
+        "motionproof": (840, 220, RUN, repo + "MotionProof", f"MotionProof: {miss_line}", run_frames(missed, flagship)),
         "offscript": (280, 292, FRAMES, repo + "Offscript", f"Offscript: {trials} trials, seven defenses, one key to protect.",
                       project(f'<svg width="274" height="140" style="display:block">{gates()}</svg>', "Offscript",
                               f"{trials} trials, seven defenses, one key to protect.", "Python, uv, local models", "coral")),
