@@ -290,7 +290,8 @@ def calendar(levels, through, phone=False):
 
 
 def contribution_tiles(total, levels, through):
-    head = f'<header><b>{total:,}</b><span>contributions in {through.year},<br>through {through.day} {through:%B}</span></header>'
+    noun = "contribution" if total == 1 else "contributions"
+    head = f'<header><b>{total:,}</b><span>{noun} in {through.year},<br>through {through.day} {through:%B}</span></header>'
     return {
         "contributions": (840, 246, FRAMES, None, "", f'<div class="days dark">{head}<svg width="780" height="126">{calendar(levels, through)}</svg></div>'),
         "contributions" + PHONE: (360, 350, FRAMES, None, "", f'<div class="phone days dark">{head}<svg width="324" height="236">{calendar(levels, through, phone=True)}</svg></div>'),
