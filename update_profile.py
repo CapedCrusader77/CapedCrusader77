@@ -77,20 +77,21 @@ h1,h2,h3,h4,.big{font-family:Georgia,serif}
 .hero h1{font-size:104px;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;margin-top:-10px;width:max-content;
   padding-right:8px;color:transparent;background:linear-gradient(100deg,#1c1a17 40%,#f25436 50%,#1c1a17 60%) 100% 0/300% 100%;
   -webkit-background-clip:text;animation:sheen LOOPs linear infinite}
-@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+/* The name and the camera take turns, which keeps each frame of the image small. */
+@keyframes sheen{0%{background-position:100% 0}48%,100%{background-position:0 0}}
 .hero p{font-size:23px;line-height:1.35;max-width:390px}
 
 .hero svg{position:absolute;left:0;top:0}
 .look{animation:look LOOPs ease-in-out infinite}
-@keyframes look{0%,14%,100%{transform:translate(0,0)}26%,40%{transform:translate(-13px,5px)}52%,66%{transform:translate(12px,-6px)}78%,86%{transform:translate(4px,9px)}}
+@keyframes look{0%,50%,100%{transform:translate(0,0)}58%,66%{transform:translate(-13px,5px)}74%,82%{transform:translate(12px,-6px)}90%,94%{transform:translate(4px,9px)}}
 .lid{transform-origin:607px 221px;animation:lid LOOPs linear infinite}
-@keyframes lid{0%,43%,51%,90%,98%,100%{transform:scaleY(0)}46%,48%,93%,95%{transform:scaleY(1)}}
+@keyframes lid{0%,67%,73%,100%{transform:scaleY(0)}69%,71%{transform:scaleY(1)}}
 
 .flag h2{position:absolute;left:30px;top:22px;font-size:22px;color:#ffd33d}
-.flag b{position:absolute;left:28px;top:48px;width:130px;font:700 74px/1 Cambria,serif;color:#f25436;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.flag .big{position:absolute;left:160px;top:62px;width:220px;font-size:18px;line-height:1.3;font-weight:700}
+.flag b{position:absolute;left:28px;top:46px;width:130px;font:700 74px/1 Cambria,serif;color:#f25436;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.flag .big{position:absolute;left:160px;top:60px;width:250px;font-size:18px;line-height:1.3;font-weight:700}
 .flag .note{position:absolute;right:30px;top:24px;width:236px;font-size:14.5px;line-height:1.4;color:#d8cfbd}
-.flag svg.field{position:absolute;left:30px;bottom:16px}
+.flag svg.field{position:absolute;left:30px;bottom:12px}
 .go{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:9px}
 
 .tile{background:#f25436;color:#1c1a17}
@@ -138,6 +139,23 @@ h1,h2,h3,h4,.big{font-family:Georgia,serif}
 
 .kit{background:#ffd33d;color:#1c1a17;padding:26px 30px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;font-size:16px}
 .kit h4{font-size:19px;margin-bottom:6px}
+
+.phone.hero{background:#fff3dd;padding:26px 24px;justify-content:flex-start}
+.phone.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:270px;background:url(ART/hero-bg.jpg) -410px 0/810px 270px;
+  -webkit-mask-image:linear-gradient(transparent,#000 34%)}
+.phone.hero h1{position:relative;font-size:78px;margin-top:-8px}
+.phone.hero p{position:relative;font-size:21px;line-height:1.32;margin-top:6px}
+.phone.flag h2{left:22px;top:20px;font-size:25px}
+.phone.flag b{left:20px;top:56px;width:150px;font-size:86px}
+.phone.flag .big{left:22px;top:142px;width:310px;font-size:19px;line-height:1.25}
+.phone.flag .note{left:22px;right:20px;top:auto;bottom:18px;width:auto;font-size:16px;line-height:1.35}
+.phone.flag svg.field{left:18px;bottom:92px}
+.phone.days{padding:24px 18px}
+.phone.days header{margin-bottom:20px}
+.phone.days header span{font-size:18px}
+.phone.days text{font-size:14.5px}
+.phone.kit{grid-template-columns:1fr 1fr;gap:20px 18px;padding:24px 22px;font-size:17px;line-height:1.38}
+.phone.kit h4{font-size:20px}
 .link{background:#fff7e8;color:#1c1a17;font:700 19px Georgia,serif;display:flex;justify-content:center;align-items:center}
 """
 
@@ -145,12 +163,19 @@ h1,h2,h3,h4,.big{font-family:Georgia,serif}
 RUN = 60  # MotionProof frames: hold the result, then replay the run
 
 
-def run_frames(missed, page):
+def run_frames(missed, page, phone=False):
     """Replay the published run: every dot is one of its 1,000 assemblies, falling onto its measured column."""
     dots = json.loads((ROOT / "profile_dots.json").read_text())
     if sum(kind > 0 for *_, kind in dots) != missed or len(dots) != 1000:
         sys.exit("profile_dots.json no longer matches MotionProof's published run; read its chart again.")
-    pitch, floor, limit = 5.75, 146, 96.5
+    if phone:  # neighbouring columns share a stack so the dots stay visible; the 2 mm limit stays between stacks
+        stacks = {}
+        for col, _, kind in sorted(dots, key=lambda dot: (dot[1], dot[0])):
+            stacks.setdefault((col + 1) // 2, []).append(kind)
+        dots = [(col, row, kind) for col, stack in stacks.items() for row, kind in enumerate(stack)]
+        wide, floor, pitch, radius, limit, sky = 324, 186, 4.74, 2.05, 48.5, "M0 18H324V190H0Z"
+    else:
+        wide, floor, pitch, radius, limit, sky = 780, 136, 5.75, 2.5, 96.5, "M400 10H780V140H0V36H400Z"
     frames = []
     for n in range(RUN):
         t = 1 if n < 20 else (n - 20) / 34 * .93
@@ -159,24 +184,27 @@ def run_frames(missed, page):
             fall = (t - (col * 37 + row * 61) % 100 / 100 * .62) / .31
             if fall <= 0:
                 continue
-            rest, fall = floor - 4 - row * pitch, min(1, fall)
+            rest, fall = floor - radius - 1 - row * pitch, min(1, fall)
             y = -6 + (rest + 6) * fall * fall
             landed += fall == 1 and kind > 0
             color = "#f25436" if kind else "#ffd33d"
-            out.append(f'<circle cx="{4 + col * pitch:.1f}" cy="{y:.1f}" r="2.5" fill="{color}"/>')
-        x = 4 + limit * pitch
-        out.append(f'<path d="M0 {floor}H780" stroke="#6b6052"/><path d="M{x:.1f} 22V{floor}" stroke="#fff7e8" stroke-width="2"/>'
-                   f'<text x="{x + 8:.1f}" y="32" fill="#fff7e8" font-family="Segoe UI" font-size="14" font-weight="600">2 mm limit</text>')
-        frames.append(page(landed, '<clipPath id="sky"><path d="M345 0H780V150H0V36H345Z"/></clipPath><g clip-path="url(#sky)">' + "".join(out) + "</g>"))
+            out.append(f'<circle cx="{radius + 1 + col * pitch:.1f}" cy="{y:.1f}" r="{radius}" fill="{color}"/>')
+        x = radius + 1 + limit * pitch
+        clip = "sky-phone" if phone else "sky"
+        field = f'<clipPath id="{clip}"><path d="{sky}"/></clipPath><g clip-path="url(#{clip})">{"".join(out)}</g>'
+        field += (f'<path d="M0 {floor}H{wide}" stroke="#6b6052"/><path d="M{x:.1f} {0 if phone else 16}V{floor}" stroke="#fff7e8" stroke-width="2"/>'
+                   f'<text x="{x + (7 if phone else 8):.1f}" y="{13 if phone else 26}" fill="#fff7e8" font-family="Segoe UI" font-size="{16 if phone else 14}" font-weight="600">2 mm limit</text>')
+        frames.append(page(landed, f'<svg class="field" width="{wide}" height="{floor + 4}">{field}</svg>'))
     return frames
 
 
-def lens():
+def lens(cx=607, cy=221, size=1.0):
     """The camera on the desk looks around and blinks."""
-    return ('<svg width="840" height="400"><clipPath id="glass"><circle cx="607" cy="221" r="33"/></clipPath><circle cx="607" cy="221" r="34" fill="#12100e"/>'
+    return (f'<svg width="840" height="445"><g transform="translate({cx - 607 * size:.2f} {cy - 221 * size:.2f}) scale({size:.3f})">'
+            '<clipPath id="glass"><circle cx="607" cy="221" r="33"/></clipPath><circle cx="607" cy="221" r="34" fill="#12100e"/>'
             '<g clip-path="url(#glass)"><g class="look"><circle cx="607" cy="221" r="22" fill="#f25436"/><circle cx="607" cy="221" r="22" fill="none" stroke="#a5321b" stroke-width="3"/>'
             '<circle cx="607" cy="221" r="12" fill="#12100e"/><circle cx="599" cy="212" r="5" fill="#fff7e8"/><circle cx="614" cy="228" r="2.4" fill="#fff7e8"/></g>'
-            '<rect class="lid" x="572" y="186" width="70" height="70" fill="#2a2622"/></g></svg>')
+            '<rect class="lid" x="572" y="186" width="70" height="70" fill="#2a2622"/></g></g></svg>')
 
 
 def gates():
@@ -232,21 +260,29 @@ def fortress():
 ARROW = '<svg class="go" width="15" height="15" viewBox="0 0 15 15"><path d="M2 13L13 2M5 2h8v8"/></svg>'
 
 
-def calendar(levels, through):
+def calendar(levels, through, phone=False):
     first = dt.date(through.year, 1, 1)
     start = first - dt.timedelta(days=(first.weekday() + 1) % 7)
     weeks = (dt.date(through.year, 12, 31) - start).days // 7 + 1
-    step, colors = 780 / weeks, ("#3b352d", "#7d4a2b", "#c0602f", "#f25436", "#ffd33d")
+    half = (dt.date(through.year, 7, 1) - start).days // 7
+    step = 324 / (weeks - half) if phone else 780 / weeks
+    colors = ("#3b352d", "#7d4a2b", "#c0602f", "#f25436", "#ffd33d")
     out = []
+
+    def place(day):  # phones show the year as two half-year rows
+        week = (day - start).days // 7
+        return ((week - half * (week >= half)) * step, (week >= half) * (7 * step + 38)) if phone else (week * step, 0)
+
     for month in range(1, 13):
         first_day = dt.date(through.year, month, 1)
-        out.append(f'<text x="{(first_day - start).days // 7 * step:.1f}" y="12">{first_day:%b}</text>')
+        out.append(f'<text x="{place(first_day)[0]:.1f}" y="{place(first_day)[1] + 12:.1f}">{first_day:%b}</text>')
     for day, level in sorted(levels.items()):
         week, weekday = divmod((day - start).days, 7)
         # Days still to come stay as faint outlines so the grid always shows the full year.
         paint = f'fill="{colors[level]}" class="day" style="--d:-{week / weeks * LOOP * .86:.2f}s"' \
             if day <= through else 'fill="none" stroke="#3b352d"'
-        out.append(f'<rect x="{week * step:.1f}" y="{22 + weekday * step:.1f}" width="{step - 3:.1f}" height="{step - 3:.1f}" rx="2.5" {paint}/>')
+        x, y = place(day)
+        out.append(f'<rect x="{x:.1f}" y="{y + 22 + weekday * step:.1f}" width="{step - 3:.1f}" height="{step - 3:.1f}" rx="2.5" {paint}/>')
     return "".join(out)
 
 
@@ -261,16 +297,18 @@ def tiles(missed, trials, total, levels, through):
     repo = f"https://github.com/{USER}/"
     miss_line = f"{missed} of 1,000 virtual assemblies missed a requirement."
     
-    def flagship(count, field):
-        return (f'<div class="flag dark"><h2>MotionProof{ARROW}</h2><b>{count}</b><p class="big">of 1,000 virtual assemblies missed a requirement.</p>'
-                '<p class="note">Each dot is one simulated copy of a robot joint, built slightly off. Python, MuJoCo, FastAPI, React.</p>'
-                f'<svg class="field" width="780" height="150">{field}</svg></div>')
+    def flagship(count, field, phone=False):
+        return (f'<div class="{"phone " if phone else ""}flag dark"><h2>MotionProof{ARROW}</h2><b>{count}</b><p class="big">of 1,000 virtual assemblies missed a requirement.</p>'
+                f'<p class="note">Each dot is one simulated copy of a robot joint, built slightly off.{"" if phone else " Python, MuJoCo, FastAPI, React."}</p>{field}</div>')
 
+    tag = "I build systems whose decisions can be followed, and whose failure modes stay visible."
+    count_head = f'<header><b>{total:,}</b><span>contributions in {through.year},<br>through {through.day} {through:%B}</span></header>'
+    skills = "".join(f"<div><h4>{h}</h4>{t}</div>" for h, t in kit)
     # name: (width, height, frames, link, alt text, markup or one markup per frame)
-    return {
+    specs = {
         "hero": (840, 400, FRAMES, None, "Gokul A. I build systems whose decisions can be followed, and whose failure modes stay visible.",
                  f'<div class="hero">{lens()}<h1>Gokul A</h1><p>I build systems whose decisions can be followed, and whose failure modes stay visible.</p></div>'),
-        "motionproof": (840, 270, RUN, repo + "MotionProof", f"MotionProof: {miss_line}", run_frames(missed, flagship)),
+        "motionproof": (840, 230, RUN, repo + "MotionProof", f"MotionProof: {miss_line}", run_frames(missed, flagship)),
         "offscript": (280, 322, FRAMES, repo + "Offscript", f"Offscript: {trials} trials, seven defenses, one key to protect.",
                       project(gates(), "Offscript",
                               f"{trials} trials, seven defenses, one key to protect.", "Python, uv, local models", "coral")),
@@ -289,8 +327,20 @@ def tiles(missed, trials, total, levels, through):
         "linkedin": (280, 60, 1, "https://www.linkedin.com/in/gokul-a-2726a4391/", "LinkedIn", f'<div class="link">LinkedIn{ARROW}</div>'),
         "email": (280, 60, 1, "mailto:25f2008464@ds.study.iitm.ac.in", "Email", f'<div class="link">Email{ARROW}</div>'),
     }
+    # Taller versions of the wide tiles, shown by the README on narrow screens.
+    phones = {
+        "hero": (445, f'<div class="phone hero">{lens(242.700, 324.200, .675)}<h1>Gokul A</h1><p>{tag}</p></div>'),
+        "motionproof": (472, run_frames(missed, lambda count, field: flagship(count, field, phone=True), phone=True)),
+        "contributions": (350, f'<div class="phone days dark">{count_head}<svg width="324" height="236">{calendar(levels, through, phone=True)}</svg></div>'),
+        "toolkit": (324, f'<div class="phone kit">{skills}</div>'),
+    }
+    for name, (height, markup) in phones.items():
+        _, _, count, link, alt, _ = specs[name]
+        specs[name + PHONE] = (360, height, count, link, alt, markup)
+    return specs
 
 
+PHONE = "-phone"
 ROWS = (("hero",), ("motionproof",), ("offscript", "skillguard", "bastion"), ("contributions",), ("toolkit",),
         ("github", "linkedin", "email"))
 
@@ -329,13 +379,24 @@ def screenshot(markup, height, work):
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(edge.pid)], capture_output=True)
 
 
-def settle(frame, base):
+# Where the photo tiles really move, in CSS pixels: the name, then the camera lens.
+MOVING = {"hero": ((36, 20, 480, 150), (570, 184, 644, 258)),
+          "hero-phone": ((16, 20, 350, 100), (216, 298, 270, 351))}
+
+
+def settle(name, frame, base):
     """Reuse the first frame's pixels wherever nothing visibly moved, so still artwork costs no bytes."""
     bands = ImageChops.difference(frame, base).split()
     change = bands[0]
     for band in bands[1:]:
         change = ImageChops.lighter(change, band)
-    return Image.composite(frame, base, change.point(lambda v: 255 if v > 6 else 0))
+    change = change.point(lambda v: 255 if v > 6 else 0)
+    if name in MOVING:  # one stray pixel elsewhere would make the encoder store the whole photo again
+        allowed = Image.new("L", change.size)
+        for box in MOVING[name]:
+            allowed.paste(255, tuple(v * SCALE for v in box))
+        change = ImageChops.multiply(change, allowed)
+    return Image.composite(frame, base, change)
 
 
 PAGE_WIDTH, PAGE_HEIGHT = 860, 4000  # CSS pixels per screenshot
@@ -350,7 +411,7 @@ def shoot(cells, work):
             x, y, shelf = 0, y + shelf, 0
         shelf = max(shelf, height)
         # Three tiles fill a row exactly; the gaps between them are part of the images.
-        slot = next(row.index(name) for row in ROWS if name in row)
+        slot = next(row.index(name.removesuffix(PHONE)) for row in ROWS if name.removesuffix(PHONE) in row)
         inner = f"left:{slot * 10 / 3:.3f}px;width:273.333px" if width == 280 else ""
         body.append(f'<div class="frame" style="position:absolute;left:{x}px;top:{y}px;width:{width}px;height:{height}px;'
                     f'--t:{n * FRAME_MS / 1000}s"><section style="{inner}">{markup if isinstance(markup, str) else markup[n]}</section></div>')
@@ -367,25 +428,47 @@ def pages(name, spec):
     return [cells[k:k + size] for k in range(0, count, size)]
 
 
+def limit_colours(frames):
+    """Give flat artwork one shared 256-colour palette, which lossless WebP stores far more compactly."""
+    picks = frames[::max(1, len(frames) // 5)][:6]
+    sheet = Image.new("RGB", (frames[0].width, frames[0].height * len(picks)))
+    for k, frame in enumerate(picks):
+        sheet.paste(frame.convert("RGB"), (0, k * frame.height))
+    palette = sheet.quantize(256, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    out = []
+    for frame in frames:
+        flat = frame.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGBA")
+        flat.putalpha(frame.getchannel("A"))
+        out.append(flat)
+    return out
+
+
 def encode(name, frames):
-    frames[1:] = [settle(frame, frames[0]) for frame in frames[1:]]
-    if name == "hero":
+    frames[1:] = [settle(name, frame, frames[0]) for frame in frames[1:]]
+    if name.startswith("hero"):
         options = dict(format="WEBP", quality=82, method=4)
     else:  # flat colour: lossless is crisper, smaller and quicker than lossy
+        frames = limit_colours(frames)
         options = dict(format="WEBP", lossless=True, quality=60, method=4)
     if len(frames) > 1:
-        options.update(save_all=True, append_images=frames[1:], duration=FRAME_MS, loop=0)
+        options.update(save_all=True, append_images=frames[1:], duration=FRAME_MS, loop=0,
+                       kmin=900, kmax=1000)  # never repeat the full picture mid-loop
     frames[0].save(OUT / f"{name}.webp", **options)
 
 
 def readme(specs):
+    def source(name):
+        version = hashlib.sha256((OUT / f"{name}.webp").read_bytes()).hexdigest()[:8]
+        return f"assets/profile/{name}.webp?v={version}"
+
     lines = ['<p align="center">']
     for n, row in enumerate(ROWS):
         parts = []
         for name in row:
             width, _, _, link, alt, _ = specs[name]
-            version = hashlib.sha256((OUT / f"{name}.webp").read_bytes()).hexdigest()[:8]
-            image = f'<img src="assets/profile/{name}.webp?v={version}" width="{width}" alt="{html.escape(alt)}" />'
+            image = f'<img src="{source(name)}" width="{width}" alt="{html.escape(alt)}" />'
+            if name + PHONE in specs:
+                image = f'<picture><source media="(max-width: 640px)" srcset="{source(name + PHONE)}" />{image}</picture>'
             parts.append(f'<a href="{link}">{image}</a>' if link else image)
         # No spaces between tiles in a row, or the third one would wrap.
         lines.append("  " + "".join(parts) + ("<br />" if n < len(ROWS) - 1 else ""))
@@ -422,7 +505,7 @@ def main():
                 encode(name, images)
                 known[name] = sources[name]
                 record.write_text(json.dumps({n: known[n] for n in specs if n in known}, indent=1) + "\n", newline="\n")
-                print(f"{name + '.webp':<20}{(OUT / f'{name}.webp').stat().st_size / 1024:7.0f} KB", flush=True)
+                print(f"{name + '.webp':<26}{(OUT / f'{name}.webp').stat().st_size / 1024:7.0f} KB", flush=True)
     (ROOT / "README.md").write_text(readme(specs), encoding="utf-8", newline="\n")
     print(f"{total:,} contributions through {through}; MotionProof {missed} of 1,000 missed; Offscript {trials} trials")
 
