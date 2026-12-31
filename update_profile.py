@@ -1,7 +1,10 @@
-"""Refresh the profile: pull live numbers, render the tiles, update README links.
+"""Render the profile tiles and the README.
 
-    python update_profile.py          # contributions for the current year
-    python update_profile.py 2026     # keep showing a finished year
+    python update_profile.py                        # every tile except contributions; rewrites README.md
+    python update_profile.py --contributions live   # only the contributions tiles, into the folder "live"
+
+GitHub runs the second form daily (.github/workflows/contributions.yml) and publishes the result on the
+"live" branch, which the README links to. That keeps daily images out of this branch's history.
 
 Needs Windows (Georgia, Cambria, Segoe UI), Microsoft Edge and Pillow. Nothing is committed.
 """
@@ -286,7 +289,15 @@ def calendar(levels, through, phone=False):
     return "".join(out)
 
 
-def tiles(missed, trials, total, levels, through):
+def contribution_tiles(total, levels, through):
+    head = f'<header><b>{total:,}</b><span>contributions in {through.year},<br>through {through.day} {through:%B}</span></header>'
+    return {
+        "contributions": (840, 246, FRAMES, None, "", f'<div class="days dark">{head}<svg width="780" height="126">{calendar(levels, through)}</svg></div>'),
+        "contributions" + PHONE: (360, 350, FRAMES, None, "", f'<div class="phone days dark">{head}<svg width="324" height="236">{calendar(levels, through, phone=True)}</svg></div>'),
+    }
+
+
+def tiles(missed, trials):
     def project(art, name, line, stack, extra=""):
         return f'<div class="tile {extra}">{art}<div class="copy"><h3>{name}{ARROW}</h3><p>{line}</p><p class="small">{stack}</p></div></div>'
 
@@ -302,7 +313,6 @@ def tiles(missed, trials, total, levels, through):
                 f'<p class="note">Each dot is one simulated copy of a robot joint, built slightly off.{"" if phone else " Python, MuJoCo, FastAPI, React."}</p>{field}</div>')
 
     tag = "I build systems whose decisions can be followed, and whose failure modes stay visible."
-    count_head = f'<header><b>{total:,}</b><span>contributions in {through.year},<br>through {through.day} {through:%B}</span></header>'
     skills = "".join(f"<div><h4>{h}</h4>{t}</div>" for h, t in kit)
     # name: (width, height, frames, link, alt text, markup or one markup per frame)
     specs = {
@@ -318,9 +328,6 @@ def tiles(missed, trials, total, levels, through):
         "bastion": (280, 322, FRAMES, repo + "Bastion", "Bastion: stops unsafe Terraform and Kubernetes before it ships.",
                     project(fortress(), "Bastion",
                             "Stops unsafe Terraform and Kubernetes before it ships.", "Python, Checkov, FastAPI, React", "leaf")),
-        "contributions": (840, 246, FRAMES, None, f"{total:,} GitHub contributions in {through.year}, through {through.day} {through:%B}",
-                          f'<div class="days dark"><header><b>{total:,}</b><span>contributions in {through.year},<br>through {through.day} {through:%B}</span></header>'
-                          f'<svg width="780" height="126">{calendar(levels, through)}</svg></div>'),
         "toolkit": (840, 158, 1, None, "Toolkit. " + " ".join(f"{h}: {t}." for h, t in kit),
                     '<div class="kit">' + "".join(f"<div><h4>{h}</h4>{t}</div>" for h, t in kit) + "</div>"),
         "github": (280, 60, 1, f"https://github.com/{USER}", "GitHub", f'<div class="link">GitHub{ARROW}</div>'),
@@ -331,7 +338,6 @@ def tiles(missed, trials, total, levels, through):
     phones = {
         "hero": (445, f'<div class="phone hero">{lens(242.700, 324.200, .675)}<h1>Gokul A</h1><p>{tag}</p></div>'),
         "motionproof": (472, run_frames(missed, lambda count, field: flagship(count, field, phone=True), phone=True)),
-        "contributions": (350, f'<div class="phone days dark">{count_head}<svg width="324" height="236">{calendar(levels, through, phone=True)}</svg></div>'),
         "toolkit": (324, f'<div class="phone kit">{skills}</div>'),
     }
     for name, (height, markup) in phones.items():
@@ -341,6 +347,7 @@ def tiles(missed, trials, total, levels, through):
 
 
 PHONE = "-phone"
+LIVE = f"https://raw.githubusercontent.com/{USER}/{USER}/live"
 ROWS = (("hero",), ("motionproof",), ("offscript", "skillguard", "bastion"), ("contributions",), ("toolkit",),
         ("github", "linkedin", "email"))
 
@@ -443,7 +450,7 @@ def limit_colours(frames):
     return out
 
 
-def encode(name, frames):
+def encode(name, frames, folder):
     frames[1:] = [settle(name, frame, frames[0]) for frame in frames[1:]]
     if name.startswith("hero"):
         options = dict(format="WEBP", quality=82, method=4)
@@ -453,7 +460,7 @@ def encode(name, frames):
     if len(frames) > 1:
         options.update(save_all=True, append_images=frames[1:], duration=FRAME_MS, loop=0,
                        kmin=900, kmax=1000)  # never repeat the full picture mid-loop
-    frames[0].save(OUT / f"{name}.webp", **options)
+    frames[0].save(folder / f"{name}.webp", **options)
 
 
 def readme(specs):
@@ -461,39 +468,30 @@ def readme(specs):
         version = hashlib.sha256((OUT / f"{name}.webp").read_bytes()).hexdigest()[:8]
         return f"assets/profile/{name}.webp?v={version}"
 
+    def picture(wide, narrow, width, alt):
+        image = f'<img src="{wide}" width="{width}" alt="{html.escape(alt)}" />'
+        return f'<picture><source media="(max-width: 640px)" srcset="{narrow}" />{image}</picture>' if narrow else image
+
     lines = ['<p align="center">']
     for n, row in enumerate(ROWS):
         parts = []
         for name in row:
+            if name == "contributions":  # refreshed daily on its own branch
+                parts.append(picture(f"{LIVE}/{name}.webp", f"{LIVE}/{name}{PHONE}.webp", 840, "GitHub contributions this year, updated daily"))
+                continue
             width, _, _, link, alt, _ = specs[name]
-            image = f'<img src="{source(name)}" width="{width}" alt="{html.escape(alt)}" />'
-            if name + PHONE in specs:
-                image = f'<picture><source media="(max-width: 640px)" srcset="{source(name + PHONE)}" />{image}</picture>'
+            image = picture(source(name), source(name + PHONE) if name + PHONE in specs else None, width, alt)
             parts.append(f'<a href="{link}">{image}</a>' if link else image)
         # No spaces between tiles in a row, or the third one would wrap.
         lines.append("  " + "".join(parts) + ("<br />" if n < len(ROWS) - 1 else ""))
     return "\n".join(lines + ["</p>", ""])
 
 
-def main():
-    if EDGE is None:
-        sys.exit("Microsoft Edge was not found.")
-    year = int(sys.argv[1]) if len(sys.argv) > 1 else dt.date.today().year
-    through = min(dt.date.today(), dt.date(year, 12, 31))
-    total, levels = contributions(year)
-    missed = int(quoted("MotionProof", r"1,?000 virtual assemblies.{0,120}?; (\d+) miss a requirement")[1])
-    trials = quoted("Offscript", r"([\d,]+) trials in all")[1]
-    specs = tiles(missed, trials, total, levels, through)
-    OUT.mkdir(parents=True, exist_ok=True)
-    # A tile is redrawn only when its own markup or this script changed.
-    record = OUT / "sources.json"
-    known = json.loads(record.read_text()) if record.exists() else {}
-    script = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
-    sources = {name: hashlib.sha256(script + repr(spec).replace(ROOT.as_uri(), "").encode()).hexdigest()[:16]
-               for name, spec in specs.items()}
-    stale = [name for name in specs if known.get(name) != sources[name] or not (OUT / f"{name}.webp").exists()]
-    still = [(name, 0, specs[name]) for name in stale if specs[name][2] == 1]
-    batches = ([[still]] if still else []) + [pages(name, specs[name]) for name in stale if specs[name][2] > 1]
+def draw(specs, names, folder, finished_tile=lambda name: None):
+    """Photograph and encode the named tiles, still ones together and animated ones in turn."""
+    still = [(name, 0, specs[name]) for name in names if specs[name][2] == 1]
+    batches = ([[still]] if still else []) + [pages(name, specs[name]) for name in names if specs[name][2] > 1]
+    folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work, ThreadPoolExecutor(2) as pool:
         shots = [[pool.submit(shoot, page, Path(work)) for page in batch] for batch in batches]
         while shots:
@@ -502,12 +500,49 @@ def main():
                 for name, image in shot.result():
                     frames.setdefault(name, []).append(image)
             for name, images in frames.items():
-                encode(name, images)
-                known[name] = sources[name]
-                record.write_text(json.dumps({n: known[n] for n in specs if n in known}, indent=1) + "\n", newline="\n")
-                print(f"{name + '.webp':<26}{(OUT / f'{name}.webp').stat().st_size / 1024:7.0f} KB", flush=True)
+                encode(name, images, folder)
+                finished_tile(name)
+                print(f"{name + '.webp':<26}{(folder / f'{name}.webp').stat().st_size / 1024:7.0f} KB", flush=True)
+
+
+def refresh_contributions(folder):
+    # GitHub's machines run on UTC; the chart follows the date in India.
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date()
+    total, levels = contributions(today.year)
+    specs = contribution_tiles(total, levels, today)
+    draw(specs, list(specs), folder)
+    print(f"{total:,} contributions through {today}")
+
+
+def refresh_profile():
+    missed = int(quoted("MotionProof", r"1,?000 virtual assemblies.{0,120}?; (\d+) miss a requirement")[1])
+    trials = quoted("Offscript", r"([\d,]+) trials in all")[1]
+    specs = tiles(missed, trials)
+    # A tile is redrawn only when its own markup or this script changed.
+    record = OUT / "sources.json"
+    known = json.loads(record.read_text()) if record.exists() else {}
+    script = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
+    sources = {name: hashlib.sha256(script + repr(spec).replace(ROOT.as_uri(), "").encode()).hexdigest()[:16]
+               for name, spec in specs.items()}
+
+    def remember(name):
+        known[name] = sources[name]
+        record.write_text(json.dumps({n: known[n] for n in specs if n in known}, indent=1) + "\n", newline="\n")
+
+    draw(specs, [name for name in specs if known.get(name) != sources[name] or not (OUT / f"{name}.webp").exists()], OUT, remember)
     (ROOT / "README.md").write_text(readme(specs), encoding="utf-8", newline="\n")
-    print(f"{total:,} contributions through {through}; MotionProof {missed} of 1,000 missed; Offscript {trials} trials")
+    print(f"MotionProof {missed} of 1,000 missed; Offscript {trials} trials")
+
+
+def main():
+    if EDGE is None:
+        sys.exit("Microsoft Edge was not found.")
+    if sys.argv[1:2] == ["--contributions"] and len(sys.argv) == 3:
+        refresh_contributions(Path(sys.argv[2]).resolve())
+    elif len(sys.argv) == 1:
+        refresh_profile()
+    else:
+        sys.exit(__doc__)
 
 
 if __name__ == "__main__":
